@@ -1,0 +1,21 @@
+import api from "../../../Services/api";
+
+export const fetchDashboardSummary = async() => {
+    return await api.get('/seller/dashboard/summary');
+}
+
+export const sendAddProductData = async(formData) => {
+    return await api.post('/seller/add-product',formData);
+}
+
+export const fetchActiveProducts = async () => {
+    return await api.get('/seller/active-products');
+}
+
+export const getOneProduct = async (id) => {
+    return await api.get(`/seller/getoneproduct/${id}`)
+}
+
+export const EditProductData = async (id,formdata) => {
+    return await api.patch(`seller/edit-product/${id}`,formdata);
+}
