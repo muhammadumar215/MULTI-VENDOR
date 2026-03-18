@@ -19,3 +19,7 @@ export const getOneProduct = async (id) => {
 export const EditProductData = async (id,formdata) => {
     return await api.patch(`seller/edit-product/${id}`,formdata);
 }
+
+export const InActiveProduct = async (id) => {
+    return await api.delete(`/seller/isactive/${id}`);
+}

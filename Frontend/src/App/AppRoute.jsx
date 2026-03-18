@@ -24,7 +24,7 @@ function AppRoutes(){
                 <Route path="addproducts" element={<AddProduct />}/>
                 <Route path="products" element={<Products />} />
                 <Route path="editproduct/:id" element ={<EditProduct />} />
-                <Route path="viewproduct" element={<View />} />
+                <Route path="viewproduct/:id" element={<View />} />
                 </Route>
             </Routes>
             </AuthProvider>

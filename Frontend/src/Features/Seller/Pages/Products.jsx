@@ -54,7 +54,7 @@ function Products(){
                 <span className="Span-Products">{product?.sold}</span>
 
                 <div className="flex gap-4 items-center">
-                    <Link to={'/seller/viewproduct'} className="Link-Products">View</Link>
+                    <Link to={`/seller/viewproduct/${product._id}`} className="Link-Products">View</Link>
                     <Link to={`/seller/editproduct/${product._id}`} className="Link-Products">Edit</Link>
                 </div>
             </div>
