@@ -14,7 +14,9 @@ const DashboardSummary = async (req,res) => {
         if(sellerProducts.length === 0){
             return res.status(404).json({success:false,message:"No product exists"});
         }
-          //seller total orders
+        const totalProducts = sellerProducts.length;
+
+          //seller total orders 
         const getOrders = await orderModel.aggregate([
             {
                 $match:{
@@ -35,6 +37,7 @@ const DashboardSummary = async (req,res) => {
             $group:{
                 _id:"$_id",
                 orderStatus:{$first: "$orderStatus"},
+                paymentStatus:{$first: "$paymentStatus"},
                 customerId:{$first: "$customer"}, //save id to join letter.
                 createdAt:{$first:"$createdAt"},
                 totalAmount: {
@@ -64,6 +67,7 @@ const DashboardSummary = async (req,res) => {
             $project:{
                 totalAmount:1,
                 orderStatus:1,
+                paymentStatus:1,
                 products:1,
                 "customer.username": 1 //onlyusername
             }
@@ -75,14 +79,16 @@ const DashboardSummary = async (req,res) => {
         {
             $facet:{
                 totalOrders:[{$count:"count"}], //each facet must be array of stages.
-                orders:[{$limit:10}]
+                orders:[
+                    {$limit: 10}
+                ]
             }
         }
         ]);
         const totalOrders = getOrders[0]?.totalOrders[0]?.count || 0;
         const newOrders = getOrders[0]?.orders;
 
-        return res.status(200).json({success:true,sellerProducts, totalOrders, newOrders})
+        return res.status(200).json({success:true, totalProducts, totalOrders, newOrders})
     }
     catch(err){
         sentry.captureException(err);

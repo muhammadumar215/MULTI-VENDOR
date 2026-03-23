@@ -1,4 +1,4 @@
-const {Queue,Worker , QueueScheduler} = require("bullmq");
+const {Queue,Worker} = require("bullmq");
 const {connection} = require('../Configuration/redis');
 const sentry = require('../Configuration/sentry');
 const {logger} = require('../utils/logger');
@@ -11,8 +11,6 @@ const payoutQueue = new Queue("PayoutQueue", {connection});
 // This is dead letter queue we put the failed jobs in this queue.
 const deadLetterQueue = new Queue("Dead Letter Queue", {connection});
 
-//This is the QueueScheduler class, bullmq internally run this, This ensures delayed / retryable jobs run properly.
-//new QueueScheduler("PayoutQueue", {connection});
 
 const woker = new Worker("PayoutQueue", async (job) => {
     const {payoutId} = job.data;

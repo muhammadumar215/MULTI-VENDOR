@@ -25,7 +25,7 @@ function Dashboard(){
     <div>
   <div className="grid grid-cols-1 mt-4 gap-2 mx-4 sm:grid-cols-2 sm:mx-6 sm:gap-6 lg:grid-cols-3 ">
     <DashboardCard icon={ShoppingCart} title="Total Orders" value={summary?.totalOrders || 0} color='bg-blue-500' />
-    <DashboardCard icon={Package} title="Total Products" value={summary?.sellerProducts.length || 0} color='bg-green-500' />
+    <DashboardCard icon={Package} title="Total Products" value={summary?.totalProducts || 0} color='bg-green-500' />
     <DashboardCard icon={DollarSign} title="Total Revenue" value={25} color='bg-yellow-500' />
   </div>
 

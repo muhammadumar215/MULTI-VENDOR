@@ -23,3 +23,9 @@ export const EditProductData = async (id,formdata) => {
 export const InActiveProduct = async (id) => {
     return await api.delete(`/seller/isactive/${id}`);
 }
+
+export const fetchSellerOrders = async (page,limit,startDate,endDate,orderStatus,paymentStatus) => {
+    return await api.get('/seller/orders',{
+        params: {page,limit,startDate,endDate,orderStatus,paymentStatus}
+    });
+}

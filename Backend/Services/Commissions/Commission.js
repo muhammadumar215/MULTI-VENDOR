@@ -58,3 +58,7 @@ finally{
 }
 
 module.exports = calculateCommission;
+
+//Why .toString()?
+//Sometimes seller is ObjectId (MongoDB)
+//Map works better with strings

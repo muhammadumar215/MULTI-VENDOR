@@ -10,6 +10,7 @@ import AddProduct from "../Features/Seller/Pages/AddProducts";
 import Products from "../Features/Seller/Pages/Products";
 import EditProduct from "../Features/Seller/Pages/EditProducts";
 import View from "../Features/Seller/Pages/View";
+import Orders from "../Features/Seller/Pages/Orders";
 
 function AppRoutes(){
     return(
@@ -25,6 +26,7 @@ function AppRoutes(){
                 <Route path="products" element={<Products />} />
                 <Route path="editproduct/:id" element ={<EditProduct />} />
                 <Route path="viewproduct/:id" element={<View />} />
+                <Route path="orders" element={<Orders />} />
                 </Route>
             </Routes>
             </AuthProvider>

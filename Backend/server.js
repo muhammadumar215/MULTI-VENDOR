@@ -11,6 +11,7 @@ const sellerAccountCreation = require('./Routes/Seller/StripeAccountRoute');
 const sellerProductRoute = require('./Routes/Seller/ProductRoutes');
 const sellerRoleUpgrade = require('./Routes/Seller/RoleUpgradeRoute');
 const sellerDashboardSumary = require('./Routes/Seller/DashboardRoute');
+const sellerOrders = require('./Routes/Seller/ordersRoute');
 const customerCartRoute = require('./Routes/Customer/cartRoute');
 const customerOrderRoute = require('./Routes/Customer/orderRoutes');
 const customerAddressRoute = require('./Routes/Customer/AddressRoute');
@@ -52,6 +53,7 @@ app.use(sellerAccountCreation);
 app.use(sellerProductRoute);
 app.use(sellerRoleUpgrade);
 app.use(sellerDashboardSumary);
+app.use(sellerOrders);
 
 //function
 sentry.setupExpressErrorHandler(app); // it track every request and than  capture error and send to sentry dashboard.

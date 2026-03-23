@@ -11,7 +11,7 @@ const SellerLayout = () => {
 
     {/*side Bar*/}
     <SideBar isOpen={isOpen} setIsOpen={setIsOpen} />
-    <button className="fixed top-0 left-0 md:hidden" onClick={() => setIsOpen(!isOpen)}> 
+    <button className="fixed top-0 left-0 md:hidden z-30" onClick={() => setIsOpen(!isOpen)}> 
         <Menu className="w-7 h-7"/>
     </button>
 

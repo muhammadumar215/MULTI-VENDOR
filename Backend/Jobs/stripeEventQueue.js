@@ -2,6 +2,7 @@ const {Queue,Worker} = require('bullmq');
 const {connection} = require('../Configuration/redis');
 const sentry = require('../Configuration/sentry');
 const { logger } = require('../utils/logger');
+const {handleStripeEvent} = require('../Services/stripeEventType');
 
 //create a stripeEvent queue, in this queue we put the events.
 const stripeEventQueue =  new Queue("Stripe Event", {connection}); 
