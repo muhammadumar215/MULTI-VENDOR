@@ -18,6 +18,14 @@ function Orders(){
     const allowedPaymentStatus = ["PENDING", "PROCESSING" ,"PAID", "CANCELLED" , "REFUNDED", "FAILED"];
     const limit = 20;
 
+    const Filter = [
+        {type:"date", label: "Start Date", value:startDate, onChange:setStartDate},
+        {type:"date", label: "Start Date", value:endDate, onChange: setEndDate},
+        {type:"select", label: "Start Date", value:orderStatus, onChange: setOrderStatus, options:allowedOrderStatus},
+        {type:"select",value:paymentStatus, label:"PaymentStatus" ,onChange: setPaymentStatus , options:allowedPaymentStatus},            
+    ]
+     
+
     useEffect(() => { 
         fetchOrdersData();
     },[currentPage]);
@@ -64,18 +72,7 @@ function Orders(){
             </div>
 
             {/*Filter component*/}
-        <OrderFilterComponent
-            startDate={startDate}
-            endDate={endDate}
-            orderStatus={orderStatus}
-            paymentStatus={paymentStatus}
-            setStartDate={setStartDate}
-            setEndDate={setEndDate}
-            setOrderStatus={setOrderStatus}
-            setPaymentStatus={setPaymentStatus}
-            allowedOrderStatus={allowedOrderStatus}
-            allowedPaymentStatus={allowedPaymentStatus}
-            handleFilterData={handleFilterData} />
+        <OrderFilterComponent Filter={Filter} handleFilterData={handleFilterData} />
 
         {/*Order Table*/}
         <OrderTableComponent orders={orders}/>

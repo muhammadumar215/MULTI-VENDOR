@@ -29,3 +29,9 @@ export const fetchSellerOrders = async (page,limit,startDate,endDate,orderStatus
         params: {page,limit,startDate,endDate,orderStatus,paymentStatus}
     });
 }
+
+export const fetchSellerSales = async (page, limit, startDate,endDate) => {
+    return api.get('/seller/sales',{
+        params :{page, limit, startDate, endDate}
+    });
+}

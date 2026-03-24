@@ -12,7 +12,7 @@ const createStripeAccount = async (req , res) => {
             return res.status(404).json({success:false,message:"This seller is not register"});
         }
         if(sellerExist.stripeAccountId){
-            return res.status(400).json({success:false,message:"Your stripe account is created already"});
+            return res.status(400).json({success:false,message:"Your stripe account is already created"});
         }
 
         const account = stripe.accounts.create({
