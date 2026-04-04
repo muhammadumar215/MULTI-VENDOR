@@ -7,6 +7,7 @@ const publicRoute = require('./Routes/Customer/publicRoute');
 const LoginRoute = require('./Routes/Authantication/LoginRoute');
 const forgotPassword  = require('./Routes/Authantication/ForgotPassword');
 const profileImage = require("./Routes/Authantication/ProfileImage");
+const stripeRoute = require('./Routes/Stripe/stripe');
 const sellerAccountCreation = require('./Routes/Seller/StripeAccountRoute');
 const sellerProductRoute = require('./Routes/Seller/ProductRoutes');
 const sellerRoleUpgrade = require('./Routes/Seller/RoleUpgradeRoute');
@@ -25,15 +26,11 @@ app.use(cors({
 
 dotenv.config();// this will load the .env file into the process.env file.
 
+//stripte Route
+app.use(stripeRoute);
+
 //middlewares
-app.use( (req,res,next) => { // express.json return the middleware
-    if(req.originalUrl === '/stripe-webhook'){
-        next();
-    }
-    else{
-        express.json()(req,res,next); // this runs middleware
-    }
-});
+app.use(express.json());
 app.use(express.urlencoded({extended:true})); // this parse the form data.
 app.use(cookieParser());
 
@@ -55,6 +52,7 @@ app.use(sellerRoleUpgrade);
 app.use(sellerDashboardSumary);
 app.use(sellerOrdersAndSales);
 
+
 //function
 sentry.setupExpressErrorHandler(app); // it track every request and than  capture error and send to sentry dashboard.
 
@@ -68,5 +66,8 @@ mongoose.connect(process.env.MONGO_URL)
 .catch( () => {
     console.log("MongoDb connection failed");
 })
+
+//cookie-parser is an Express middleware that helps you:
+//Read cookies sent by the browser in HTTP requests
 
  

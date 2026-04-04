@@ -1,39 +1,12 @@
-const loginModel = require('../../Models/LoginModel');
 const {logger} = require('../../utils/logger');
 const sentry = require('../../Configuration/sentry');
+const StripeAccountSync = require('./StripeAccountSync');
 
 
 const handleAccountUpdated = async (event) => {
     try{
     const account = event.data.object;
-    const sellerId = account.metadata?.sellerId;
-    let accountStatus = "ONBOARDING";
-    if(account.charges_enabled && account.payouts_enabled){
-        accountStatus = "ACTIVE";
-    }
-    else if(account.disabled_reason.startsWith("rejected")){
-        accountStatus = "REJECTED";
-    }
-    else{
-        accountStatus = "RESTRICTED";
-    }
-    await findOneAndUpdate({
-        stripeAccountId:account.id
-    },{
-        accountStatus:accountStatus,
-        stripeOnBoardingCompleted: account.charges_enabled && account.payouts_enabled? true : false,
-        payoutEnabled:account.payouts_enabled,
-        charges_enabled:account.charges_enabled,
-        stripeDisableReason:account.disabled_reason || null,
-        stripeRequirements:{
-            currentlyDue:account.requirements?.currently_due || [],
-            pastDue: account.requirements?.past_due || []
-        },
-        stripeIssues:account.requirements?.errors.map(err => ({
-            code:err.code,
-            reason:err.reason
-        })) || []
-    })
+    await StripeAccountSync(account);
 }
  catch(err){
     sentry.captureException(err);
@@ -44,7 +17,7 @@ const handleAccountUpdated = async (event) => {
  }
 }
 
-module.exports = handleAccountUpdated;
+module.exports = {handleAccountUpdated};
 /*
 Stripe can send account.updated when:
 

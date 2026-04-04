@@ -1,4 +1,4 @@
-const commissionModel = require('../Models/CommissionModel');
+const commissionModel = require('../../Models/CommissionModel');
 const {createwalletorGet} = require('../../Helpers/createwallet');
 const mongoose = require("mongoose");
 const { logger } = require('../../utils/logger');

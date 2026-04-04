@@ -20,13 +20,18 @@ const payoutSchema = mongoose.Schema({
     },
     status:{
         type:String,
-        enum:["PENDING","PROCESSING", "PAID", "FAILED"],
+        enum:["PENDING", "PROCESSING", "TRANSFERRED", "PAID", "FAILED"],
         default: "PENDING"
     },
     message:{
         type:String
     },
-    paidAt:Date
+    paidAt:{
+        type:Date
+    },
+    failedAt:{
+        type:Date
+    }
 },{timestamps:true});
 
 payoutSchema.index({sellerId:1, status:1});

@@ -6,7 +6,6 @@ const {handleStripeEvent} = require('../Services/stripeEventType');
 
 //create a stripeEvent queue, in this queue we put the events.
 const stripeEventQueue =  new Queue("Stripe Event", {connection}); 
-const createQueueScheduler = new Queue("Queue Scheduler", {connection}); // bullmq internally call this.
 
 //adding event to the queue.
 const  enQueueStripeEvent = async (event) => {
@@ -21,7 +20,7 @@ const  enQueueStripeEvent = async (event) => {
 }
 // create a worker that process the job in the background.
 
-const stripeWorker = new Worker("Stripe Event Worker", async (job) => {
+const stripeWorker = new Worker("Stripe Event", async (job) => {
     const event = job.data;
     try{
         await handleStripeEvent(event);
@@ -42,11 +41,12 @@ const stripeWorker = new Worker("Stripe Event Worker", async (job) => {
 
 //create dead letter queue for permanently failed jobs.
 const deadLetterQueue = new Queue("Dead Letter Queue",{connection});
+
 stripeWorker.on("failed", async(job,error) => {
     if(job.attemptsMade >= job.opts.attempts){
     await deadLetterQueue.add("Failed stripe event", job.data);
     sentry.captureException(error);
-    logger.error("Failed JOB",{
+    logger.error("Failed Stripe Event JOB",{
         error:error.message,
         stack:error.stack,
         jobId:job.id

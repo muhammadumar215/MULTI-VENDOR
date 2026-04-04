@@ -7,7 +7,9 @@ const SideBar = ({isOpen, setIsOpen}) => {
         {name:"Orders", path:"orders"},
         {name:"Products", path:"products"},
         {name:"Add Products", path:"addproducts"},
-        {name:"Sales" , path:"sales"}
+        {name:"Sales" , path:"sales"},
+        {name:"Payouts", path:"payouts"},
+        {name:"Payouts History", path: "payouts/history"}
 
     ]
     return(

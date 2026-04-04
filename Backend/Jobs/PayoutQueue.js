@@ -4,6 +4,7 @@ const sentry = require('../Configuration/sentry');
 const {logger} = require('../utils/logger');
 const payoutModel = require('../Models/PayoutModel');
 const stripe = require('../Configuration/stripeConfig');
+const sellerWalletModel = require('../Models/sellerWallet');
 
 // This is the payoutQueue we put payout in this queue.
 const payoutQueue = new Queue("PayoutQueue", {connection});
@@ -16,9 +17,10 @@ const woker = new Worker("PayoutQueue", async (job) => {
     const {payoutId} = job.data;
 
     const payout = await payoutModel.findById(payoutId).populate('sellerId');
-    
-    if(!payout){
-        throw new Error("This payout is not exist");
+    const wallet = await sellerWalletModel.findById(payout.walletId);
+
+    if(!payout || !wallet){
+        throw new Error("This payout is not exist or your wallet is not exist");
     }
 
     try{
@@ -26,20 +28,34 @@ const woker = new Worker("PayoutQueue", async (job) => {
 
     //create transfer
     const transfer = await stripe.transfers.create({
-        amount:Math.round(payout.amount*100),
+        amount:Math.round(payout.amount * 100),
         currency:"usd",
-        destination: sellerAccountId
-    });
+        destination: sellerAccountId,
+        metadata:{
+            payoutId: payoutId.toString(),
+            sellerId: payout.sellerId.toString()
+        }
+    },
+    {idempotencyKey: payoutId.toString()} // hard idempotency check
+);
+    wallet.pendingBalance -= payout.amount;
+    wallet.withdrawnInProgress = false;
+    await wallet.save();
 
-    payout.status = "PAID";
+    payout.status = "TRANSFERRED";
     payout.stripeTransferId = transfer.id;
     await payout.save();
     }
     catch(err){
+        
+        wallet.availableBalance += payout.amount;
+        wallet.pendingBalance -= payout.amount;
+        wallet.withdrawnInProgress = false;
+        await wallet.save();
+
+
         payout.status = 'FAILED';
         await payout.save();
-
-        //here we restore the balance.
 
 
         sentry.captureException(err);
@@ -55,13 +71,26 @@ const woker = new Worker("PayoutQueue", async (job) => {
 
   // put failed job into the dead letter queue.
   woker.on("failed", async (job,err) => {
+    if(job.attemptsMade >= job.opts.attempts){
     await deadLetterQueue.add("DeadJob", {
         jobId: job.id,
         data: job.data,
         message:  err.message
     })
+    logger.error("Failed Payout Job",{
+        jobId:job.id,
+        error:err.message,
+        stack:err.stack
+    });
+    sentry.captureException(err);
+}
   });
 
+  woker.on("completed", async (job) => {
+    logger.info("Payout Job Completed Successfully",{
+        jobId:job.id
+    })
+  })
 
 
     

@@ -36,8 +36,8 @@ const userSchema = mongoose.Schema({
     //SELLER FIELDS
     accountStatus:{
         type:String,
-        enum:["ACTIVE","RESTRICTED","SUSPENDED","ONBOARDING","NOT_CONNECTED"],
-        default:"NOT_CONNECTED"
+        enum:["ACTIVE","RESTRICTED","REJECTED","ONBOARDING","NOT CONNECTED","INCOMPLETE"],
+        default:"NOT CONNECTED"
     },
     stripeAccountId:{ //seller bank account inside stripe.
         type:String,
@@ -47,24 +47,24 @@ const userSchema = mongoose.Schema({
         type:Boolean,
         default:false
     },
-    payoutEnabled:{ // user are able to withdraw money
+    payoutsEnabled:{ // user are able to withdraw money
         type:Boolean,
         default:false
     },
-    chargeEnabled:{ //user are able to receive customer money
+    chargesEnabled:{ //user are able to receive customer money
         type:Boolean,
         default:false
     },
-    stripeDisableReason:{
-        type:String,
-    },
-    stripeRequirements:[{
+    stripeRequirements:{
         currentlyDue:[String],
-        pastDue:[String]
-    }],
+        eventuallyDue:[String],
+        pastDue:[String],
+        disabledReason:String
+    },
     stripeIssues:[{
         code:String,
-        reason:String
+        reason:String,
+        requirement:String
     }]
     
 
@@ -80,8 +80,19 @@ userSchema.pre("save", async function(){
 const loginModel = new mongoose.model("User", userSchema);
 module.exports = loginModel;
 
-//we explicitly ask for password
-//User.findOne({ email }).select("+password")
-// what pre means it means before saving this user and run this before .save() or .create()
-// "this" means the current user document
-//why .save() it triggers on both .save() and .create()
+/*we explicitly ask for password
+User.findOne({ email }).select("+password")
+what pre means it means before saving this user and run this before .save() or .create()
+"this" means the current user document
+why .save() it triggers on both .save() and .create()
+1. ✅ requirements
+
+This is the heart of onboarding status
+
+account.requirements = {
+  currently_due: [],
+  eventually_due: [],
+  past_due: [],
+  disabled_reason: null,
+  errors: []
+}*/

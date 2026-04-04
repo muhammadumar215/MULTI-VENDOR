@@ -33,7 +33,7 @@ const paymentLogsSchema = mongoose.Schema({
         default:Date.now
     }
 });
-paymentLogsModel.index({stripeEventId: 1, eventType: 1}); // check if existing log is same or not, idempotency check
+paymentLogsSchema.index({stripeEventId: 1, eventType: 1}); // check if existing log is same or not, idempotency check
 const paymentLogsModel = mongoose.model("PaymentLogs", paymentLogsSchema);
 module.exports = paymentLogsModel;
 

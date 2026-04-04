@@ -8,7 +8,7 @@ const UpgradeSellerRole = async(req,res) => {
         }
         seller.role.push("seller");
         await seller.save();
-        return res.status(200).json({success:false,message:"User role is updated"});
+        return res.status(200).json({success:true,message:"User role is updated"});
     }
     catch(err){
         logger.error("upgrade seller role failed",{

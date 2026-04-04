@@ -12,6 +12,7 @@ const stripeWebhook = async(req,res) => {
                 signature,
                 process.env.STRIPE_WEBHOOK_SECRET_KEY
             );
+             
         }
     catch(err){
         sentry.captureException(err);
@@ -25,6 +26,7 @@ const stripeWebhook = async(req,res) => {
     res.status(200).json({received:true});
 
     try{
+    console.log("event received", event.type);
     await enQueueStripeEvent(event);
     }
     catch(err){
