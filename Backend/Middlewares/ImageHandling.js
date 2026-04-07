@@ -23,3 +23,5 @@ const uploads = multer({storage, fileFilter, limits:fileLimit});
 module.exports = uploads;
 
 //Memory storage is temporary storage in RAM so you can send files directly to Cloudinary without saving them locally. 
+//1 KB = 1024 bytes
+//1 MB = 1024 × 1024

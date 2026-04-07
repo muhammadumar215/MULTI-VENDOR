@@ -7,9 +7,13 @@ const SideBar = ({isOpen, setIsOpen}) => {
         {name:"Orders", path:"orders"},
         {name:"Products", path:"products"},
         {name:"Add Products", path:"addproducts"},
+        {name:"Sales" , path:"sales"},
+        {name:"Payouts", path:"payouts"},
+        {name:"Payouts History", path: "payouts/history"}
+
     ]
     return(
-        <aside className={`fixed md:static min-h-screen flex flex-col w-64 top-0 left-0 bg-gray-500 text-white font-bold gap-4 p-2
+        <aside className={`fixed md:static min-h-screen flex flex-col w-64 top-0 left-0 bg-gray-500 text-white font-bold gap-4 p-2 z-20
         transform ${isOpen? "translate-x-0" : "-translate-x-full"} md:translate-x-0 transition-transform duration-300`}>
 
         <h2 className="text-center my-4">Seller Pannel</h2>

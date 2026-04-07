@@ -1,6 +1,7 @@
-const {handlePaymentSucceeded,handlePaymentFailed} = require('./PaymentServices');
-const {handleFailedTranfer,handlePaidTransfer} = require('./payoutTransferServices');
-const handleAccountUpdated = require('../Services/StripeAccount/accountUpdated');
+const {handlePaymentSucceeded,handlePaymentFailed} = require('./Payment/PaymentServices');
+const {handlePayoutPaid,handlePayoutfailed} = require("./Payment/PayoutServices");
+const {handleAccountUpdated} = require('../Services/StripeAccount/accountUpdated');
+const {handleCapabilityUpdated} = require('../Services/StripeAccount/CapabilityUpdated');
 const {logger} = require('../utils/logger');
 const sentry = require('@sentry/node');
 
@@ -11,6 +12,19 @@ const handleStripeEvent = async (event) => {
         await handleAccountUpdated(event)
         break;
 
+        case "capability.updated":
+        await handleCapabilityUpdated(event); 
+        break;
+
+        case "payout.failed":
+        await handlePayoutfailed(event);
+        break;
+
+        case "payout.paid":
+        await handlePayoutPaid(event);
+        break;
+
+
         case "payment_intent.succeeded":
         await handlePaymentSucceeded(event)
         break;
@@ -19,17 +33,6 @@ const handleStripeEvent = async (event) => {
         await handlePaymentFailed(event)
         break;
 
-        case "charge.refunded":
-        await handleChargeRefunded(event)
-        break;
-        
-        case "transfer.paid":
-        await handlePaidTransfer(event)
-        break;
-
-        case "transfer.failed":
-        await handleFailedTranfer(event)
-        break;
 
         default:
         logger.info("Un-Handled stripe event type",{

@@ -3,11 +3,11 @@ const Route = express.Router();
 const {isSeller} = require('../../Middlewares/verifyRole');
 const verifyAccessToken = require('../../Middlewares/VerifyAccesstoken');
 const {createStripeAccount} = require('../../Stripe/CreateAccount');
-const {stripeOnBoarding} = require('../../Stripe/stripeOnBoarding');
-const {payout} = require('../../Controller/Payment/payoutController');
+const {RetrieveAccount,getSellerStripeData} = require('../../Stripe/Retrieve')
+const {Delete} = require('../../Stripe/test');
 
 Route.post('/seller/stripe/createaccount', verifyAccessToken , isSeller , createStripeAccount);
-Route.post('/seller/stripe/completeonboarding', verifyAccessToken , isSeller, stripeOnBoarding);
-Route.post('/seller/payout/transfer', verifyAccessToken, isSeller, payout);
-
+Route.get('/seller/stripe/retrieveaccout',verifyAccessToken,isSeller,RetrieveAccount);
+Route.get('/seller/stripedata',verifyAccessToken,isSeller,getSellerStripeData);
+Route.post("/seller/stripe/inactive", verifyAccessToken , isSeller , Delete);
 module.exports = Route;

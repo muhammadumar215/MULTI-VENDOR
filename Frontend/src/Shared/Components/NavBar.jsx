@@ -51,7 +51,7 @@ const NavBar = () => {
             <span className="text-blue-500 font-bold text-sm md:text-xl">{user?.username}</span>
             <ChevronDown className="w-4 h-4" onClick={() => setIsDropDownOpen(!isDropDownOpen)}/>
                 {isDropDownOpen && (
-                    <div className="absolute w-40 top-14 right-0 bg-white shadow:md p-2 rounded-md border flex flex-col z-50">
+                    <div className="absolute w-40 top-14 right-0 bg-white shadow:md p-2 rounded-md border flex flex-col z-10">
                         <button className="w-full text-gray-900 p-2 text-center hover:bg-gray-100 rounded">Profile</button>
                         <button className="w-full text-gray-900 text-center p-2 hover:bg-gray-100 rounded" onClick={handleLogout}>Logout</button>
                         </div>

@@ -3,7 +3,7 @@ const productModel = require('../../Models/productModel');
 const cartModel = require('../../Models/CartModel');
 const mongoose = require("mongoose");
 const paymentLogsModel = require('../../Models/PaymentLogs');
-const calculateCommission = require('../Commission');
+const calculateCommission = require('../Commissions/Commission');
 const sentry = require('../../Configuration/sentry');
 const { logger } = require('../../utils/logger');
 

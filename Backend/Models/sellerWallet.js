@@ -14,6 +14,9 @@ const sellerwalletSchema = mongoose.Schema({
     availableBalance:{ // total available balance now before paid out.
         type:Number
     },
+    processingPayoutAmount:{
+        type:Number
+    },
     totalEarned:{ // total earning life time
         type:Number,
     },

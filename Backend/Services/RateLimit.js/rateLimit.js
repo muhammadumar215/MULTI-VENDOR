@@ -1,4 +1,5 @@
 const rateLimit = require("express-rate-limit");
+const {ipKeyGenerator} = require("express-rate-limit");
 
 const resetPasswordLimit = rateLimit({
     windowMs: 10 * 60 * 1000,
@@ -7,6 +8,8 @@ const resetPasswordLimit = rateLimit({
         success: false,
         message: "Your limit is over, please try again later"
     },
+    skipSuccessfulRequests:false,
+    skip: (req) => req.user.role === "admin", 
     standardHeaders:true, // return rate limit information in headers.
     legacyHeaders:false,
     keyGenerator: (req,res) => { // Limit per email if provided, otherwise to IP

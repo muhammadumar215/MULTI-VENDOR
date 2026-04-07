@@ -6,6 +6,7 @@ const createwalletorGet = async(sellerId,session) => {
        wallet =  await sellerwalletModel.create([{
             sellerId:sellerId,
             pendingBalance:0,
+            processingPayoutAmout,
             availableBalance:0,
             totalEarned:0,
             totalPaidOut:0

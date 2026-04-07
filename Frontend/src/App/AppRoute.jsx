@@ -10,6 +10,12 @@ import AddProduct from "../Features/Seller/Pages/AddProducts";
 import Products from "../Features/Seller/Pages/Products";
 import EditProduct from "../Features/Seller/Pages/EditProducts";
 import View from "../Features/Seller/Pages/View";
+import Orders from "../Features/Seller/Pages/Orders";
+import Sales from "../Features/Seller/Pages/sales";
+import Payouts from "../Features/Seller/Pages/Payouts";
+import StripeReturn from '../Features/Seller/Pages/StripeReturn';
+import StripeRefresh from "../Features/Seller/Pages/StripeRefresh";
+import PayoutHistory from "../Features/Seller/Pages/PayoutHistory";
 
 function AppRoutes(){
     return(
@@ -24,7 +30,13 @@ function AppRoutes(){
                 <Route path="addproducts" element={<AddProduct />}/>
                 <Route path="products" element={<Products />} />
                 <Route path="editproduct/:id" element ={<EditProduct />} />
-                <Route path="viewproduct" element={<View />} />
+                <Route path="viewproduct/:id" element={<View />} />
+                <Route path="orders" element={<Orders />} />
+                <Route path="sales" element={<Sales />} />
+                <Route path="payouts" element={<Payouts />} />
+                <Route path="payouts/history" element={<PayoutHistory />} /> 
+                <Route path="stripe/return" element={<StripeReturn />} />
+                <Route path="stripe/refresh" element={<StripeRefresh />} />
                 </Route>
             </Routes>
             </AuthProvider>
