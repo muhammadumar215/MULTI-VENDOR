@@ -17,7 +17,7 @@ const payout = async(req,res) => {
         const wallet = await sellerwalletModel.findOneAndUpdate({
             sellerId:sellerId,
             withdrawnInProgress:false,
-            availableBalance:{$gt: 0}
+            availableBalance:{$gt: 1}
         },{
             withdrawnInProgress:true //lock the database, ensure only one payout at a time.
         },{new: true, session});
@@ -35,12 +35,13 @@ const payout = async(req,res) => {
             sellerId:sellerId,
             walletId: wallet._id,
             amount: amount,
-            status:"PROCESSING"   
+            status:"PROCESSING",
+            requestedAt: Date.now()   
         }],{session});
 
         //zero balance lock 
         wallet.availableBalance -= amount;
-        wallet.pendingBalance += amount;
+        wallet.processingPayoutAmount += amount;
         await wallet.save({session});
 
         await session.commitTransaction();

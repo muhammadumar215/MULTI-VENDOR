@@ -8,6 +8,7 @@ const LoginRoute = require('./Routes/Authantication/LoginRoute');
 const forgotPassword  = require('./Routes/Authantication/ForgotPassword');
 const profileImage = require("./Routes/Authantication/ProfileImage");
 const stripeRoute = require('./Routes/Stripe/stripe');
+const sellerPayoutRoute = require('./Routes/Payout/sellerPayout');
 const sellerAccountCreation = require('./Routes/Seller/StripeAccountRoute');
 const sellerProductRoute = require('./Routes/Seller/ProductRoutes');
 const sellerRoleUpgrade = require('./Routes/Seller/RoleUpgradeRoute');
@@ -18,6 +19,7 @@ const customerOrderRoute = require('./Routes/Customer/orderRoutes');
 const customerAddressRoute = require('./Routes/Customer/AddressRoute');
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
+
 
 app.use(cors({
     origin:'http://localhost:5173',
@@ -51,7 +53,7 @@ app.use(sellerProductRoute);
 app.use(sellerRoleUpgrade);
 app.use(sellerDashboardSumary);
 app.use(sellerOrdersAndSales);
-
+app.use(sellerPayoutRoute);
 
 //function
 sentry.setupExpressErrorHandler(app); // it track every request and than  capture error and send to sentry dashboard.
@@ -64,10 +66,8 @@ mongoose.connect(process.env.MONGO_URL)
     })
 })
 .catch( () => {
-    console.log("MongoDb connection failed");
+    console.log("MongoDB connection failed");
 })
 
 //cookie-parser is an Express middleware that helps you:
 //Read cookies sent by the browser in HTTP requests
-
- 

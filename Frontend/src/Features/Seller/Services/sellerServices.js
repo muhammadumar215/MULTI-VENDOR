@@ -51,3 +51,7 @@ export const withDrawRequest = async () => {
 export const deleteStripeAccount = async () => {
     return await api.post("/seller/stripe/inactive");
 }
+
+export const fetchPayouHistoryData = async (req,res) => {
+    return api.get('/seller/payout/history');
+}

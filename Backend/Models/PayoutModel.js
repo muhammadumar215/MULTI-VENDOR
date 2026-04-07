@@ -26,6 +26,9 @@ const payoutSchema = mongoose.Schema({
     message:{
         type:String
     },
+    requestedAt:{
+        type:Date
+    },
     paidAt:{
         type:Date
     },

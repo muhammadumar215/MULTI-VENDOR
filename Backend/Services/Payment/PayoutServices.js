@@ -1,33 +1,56 @@
 const payoutModel = require('../../Models/PayoutModel');
+const walletModle = require('../../Models/sellerWallet');
 const {logger} = require("../../utils/logger");
 const sentry = require('../../Configuration/sentry');
+const mongoose = require('mongoose');
 
 const handlePayoutPaid = async (event) => {
-    try{
+
     const payout = event.data.object;
     const {payoutId, sellerId} = payout.metadata;
 
     if(payout.status !== "paid") return;
     if (!payoutId || !sellerId) return;
 
-    const update = await payoutModel.findOneAndUpdate({
+    const session = await mongoose.startSession();
+    session.startTransaction();
+    try{
+    const updatePayout = await payoutModel.findOneAndUpdate({
         _id: payoutId,
         sellerId: sellerId,
-        status: "TRANSFERRED"
+        status: {$in:["TRANSFERRED","PROCESSING"]}
     },{
         status:"PAID",
         paidAt: Date.now()
-    },{new: true});
+    },{new: true, session});
 
-   if(!update){
-    logger.warn("Stripe payout.paid webhook: payout not found in DB", {
+    if(!updatePayout){
+        logger.warn("Stripe payout.paid webhook: payout not found in DB", {
+            payoutId: payoutId,
+            sellerId: sellerId,
+            stripePayoutId: payout.id,
+            statusExpected: "TRANSFERRED"
+    })};
+
+    const updateWallet = await walletModle.findOneAndUpdate({
+        sellerId: sellerId
+    },{
+        $inc: {
+        payoutProcessingAmount: -Number(payout.amount/100),
+        totalPaidOut: Number(amount/100)
+        }
+    },{new: true,session});
+
+
+    if(!updateWallet){
+    logger.warn("Stripe payout.paid webhook: seller wallet not found in DB", {
         payoutId: payoutId,
         sellerId: sellerId,
         stripePayoutId: payout.id,
-        statusExpected: "TRANSFERRED"
     });
     return;
 }
+   await session.commitTransaction();
     logger.info(`Payout marked as PAID`, {
         payoutId: payoutId,
         sellerId: sellerId,
@@ -35,11 +58,15 @@ const handlePayoutPaid = async (event) => {
     });
  }
    catch(err){
+    await session.abortTransaction();
     logger.info(`Webhook handlePayoutPaid failed`, {
         err: err.message,
         stack: err.stack
     });
     sentry.captureException(err);
+   }
+   finally{
+    session.endSession();
    }
 }
 
@@ -54,7 +81,7 @@ const handlePayoutfailed = async (event) => {
     const update = await payoutModel.findOneAndUpdate({
         _id: payoutId,
         sellerId: sellerId,
-        status: "TRANSFERRED"
+        status: {$in: ["TRANSFERRED", "PROCESSING"]}
     },{
         status:"FAILED",
         failedAt: Date.now()

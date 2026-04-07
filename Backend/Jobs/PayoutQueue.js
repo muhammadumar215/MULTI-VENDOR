@@ -37,37 +37,49 @@ const woker = new Worker("PayoutQueue", async (job) => {
         }
     },
     {idempotencyKey: payoutId.toString()} // hard idempotency check
-);
-    wallet.pendingBalance -= payout.amount;
-    wallet.withdrawnInProgress = false;
-    await wallet.save();
-
+);  
     payout.status = "TRANSFERRED";
     payout.stripeTransferId = transfer.id;
     await payout.save();
+    
+    wallet.withdrawnInProgress = false;
+    await wallet.save();
+
     }
+
     catch(err){
-        
-        wallet.availableBalance += payout.amount;
-        wallet.pendingBalance -= payout.amount;
-        wallet.withdrawnInProgress = false;
-        await wallet.save();
-
-
-        payout.status = 'FAILED';
-        await payout.save();
-
-
-        sentry.captureException(err);
-
-        logger.error("Stire Transfer Payout Failed",{
-            error:err.message,
-            stack:err.stack
-        });
-
-        throw err; //Without throw err, the queue thinks the job succeeded and retry won’t happen.
+        try{
+            if(payout.status === "PROCESSING"){
+                wallet.availableBalance += payout.amount;
+                wallet.processingPayoutAmount -= payout.amount;
+                wallet.withdrawnInProgress = false;
+                await wallet.save();
+                
+                payout.status = 'FAILED';
+                payout.failedAt = Date.now();
+                await payout.save();
     }
-},{connection});
+}
+
+    catch(rollbackErr){
+           // If rollback fails, log and alert
+        logger.error("Rollback Failed for Payout", {
+            payoutId: payoutId.toString(),
+            error: rollbackErr.message,
+            stack: rollbackErr.stack
+        });
+        sentry.captureException(rollbackErr);
+    }
+
+    sentry.captureException(err);
+
+    logger.error("Stire Transfer Payout Failed",{
+        error:err.message,
+        stack:err.stack
+    });
+        
+        throw err; //Without throw err, the queue thinks the job succeeded and retry won’t happen.
+}},{connection});
 
   // put failed job into the dead letter queue.
   woker.on("failed", async (job,err) => {
